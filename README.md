@@ -13,7 +13,35 @@
 ## 感谢
 
 - **vmrp** — https://github.com/vmrp/vmrp — MRP 模拟器，本项目的上游，mythroad 源码来源于此
+- **MythroadSDK** — https://github.com/vmrp/MythroadSDK — 斯凯 MRP 早期研究，包含 `mr_helper.lib` 等闭源二进制文件及 SDK 工具
 - **mrpoid** — https://github.com/Yichou/mrpoid2018 — 安卓平台 MRP 模拟器，vmrp 早期参考了其实现原理
+
+## 原版 ARMCC 构建环境
+
+原版使用斯凯 SDK 标配的 ARMCC 工具链编译，以下为完整清单：
+
+| 工具 / 文件 | 版本 | 说明 |
+|---|---|---|
+| **ARMCC** (armcc) | ADS 1.2 | ARM 老牌编译器，编译 `mr_helper.lib` 的同一版本 |
+| **mr_helper.lib** | — | ADS 1.2 编译的闭源库，包含 `mr_c_function_load`、`mr_extHelper`、`mrc_malloc` 等。来源于 [MythroadSDK](https://github.com/vmrp/MythroadSDK) 的 `compiler2/` 目录 |
+| **Node.js** | 任意 | 用于 `node genR9R10.js 0 1` 生成 ARMCC 格式的 `r9r10.s` |
+| **mrpbuilder.NET.exe** | — | 斯凯 SDK 自带的打包工具，从 .axf 提取生成 vmrp.mrp。来源于 [MythroadSDK](https://github.com/vmrp/MythroadSDK) |
+
+### 原版构建流程
+
+```bash
+# 1. 生成 ARMCC 格式的 r9r10.s
+cd asm
+node genR9R10.js 0 1
+
+# 2. 用 ADS 1.2 打开 build/mr_vm_full.mpr 工程文件编译
+
+# 3. 用 mrpbuilder.NET.exe 从 .axf 提取生成 vmrp.mrp
+```
+
+### ARMCC vs GCC 关键差异
+
+原版 ARMCC 使用 **RWPI 模式**（`--apcs=/rwpi`），全局变量通过 R9+偏移访问，每个 ext 有独立的 RW 段。GCC 不支持 bare-metal RWPI，因此全局变量为固定地址，所有子 ext 共享同一份。这是 ARMCC 一个编译选项就解决的问题，GCC 版需要手动处理。
 
 ## 依赖
 
